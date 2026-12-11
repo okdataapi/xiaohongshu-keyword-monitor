@@ -144,8 +144,8 @@ numbers: when the API answers from a copy it fetched earlier, the log line for t
 
 | What | Endpoint | Price |
 |---|---|---|
-| One page of about 20 notes for a keyword | [`xiaohongshu.notes.search`](https://okdata.online/apis/xiaohongshu/notes/search/?src=gh-xiaohongshu-keyword-monitor) | $0.02 |
-| One page of about 20 notes from an account, newest first | [`xiaohongshu.users.notes.list`](https://okdata.online/apis/xiaohongshu/users/notes/list/?src=gh-xiaohongshu-keyword-monitor) | $0.02 |
+| One page of about 20 notes for a keyword | [`xiaohongshu.notes.search`](https://okdata.online/apis/xiaohongshu/notes/search/?src=gh-xiaohongshu-keyword-monitor) | $0.045 |
+| One page of about 20 notes from an account, newest first | [`xiaohongshu.users.notes.list`](https://okdata.online/apis/xiaohongshu/users/notes/list/?src=gh-xiaohongshu-keyword-monitor) | $0.035 |
 
 One keyword and one account, one page each, once a day: 2 calls, $0.04 a day, about $1.20 a month. Before calling
 anything, the script reads the current prices from the public catalog (`GET https://api.okdata.online/v1/catalog`,
