@@ -6,8 +6,8 @@ note (likes, saves, comments, shares) to <out>/snapshots.csv, and prints a short
 since the last run, and the ones whose likes + saves + comments grew the most between the last two runs. Run it
 every day from cron or GitHub Actions and the CSV becomes a time series you can chart.
 
-Data comes from the okdata API (https://okdata.online/?src=gh-xiaohongshu-keyword-monitor), $0.02 per page of
-about 20 notes. Python 3.9+, standard library only. The key goes in the OKDATA_API_KEY environment variable.
+Data comes from the okdata API (https://okdata.online/?src=gh-xiaohongshu-keyword-monitor), $0.035–$0.045 per
+page of about 20 notes. Python 3.9+, standard library only. The key goes in the OKDATA_API_KEY environment variable.
 
     python3 monitor.py --keyword "露营装备" --account 562f892fe00dd8540fd94691
     python3 monitor.py --keyword "防晒霜 推荐" --sort popular --lang zh --dry-run
@@ -35,10 +35,10 @@ from urllib.request import Request, urlopen
 VERSION = "0.1.0"
 SOURCE = "gh-xiaohongshu-keyword-monitor"
 API = os.environ.get("OKDATA_BASE_URL", "https://api.okdata.online").rstrip("/")
-KEYWORD_NOTES = "xiaohongshu.notes.search"
-ACCOUNT_NOTES = "xiaohongshu.users.notes.list"
+KEYWORD_NOTES = "xiaohongshu.search.notes"
+ACCOUNT_NOTES = "xiaohongshu.list.user_notes"
 # Fallback prices (USD) if the free catalog cannot be read; the live catalog wins.
-PRICES = {KEYWORD_NOTES: Decimal("0.02"), ACCOUNT_NOTES: Decimal("0.02")}
+PRICES = {KEYWORD_NOTES: Decimal("0.045"), ACCOUNT_NOTES: Decimal("0.035")}
 FIELDS = ["run_at", "source", "note_id", "url", "type", "author_id", "author_name", "title", "published_at",
           "likes", "saves", "comments", "shares"]
 COUNTS = ("likes", "saves", "comments", "shares")
@@ -135,7 +135,8 @@ class Okdata:
         """Current prices from the free catalog (no key needed); the built-in table if it cannot be read."""
         try:
             data = request_json(f"{API}/v1/catalog", self._headers(None), self.sleep)["data"]
-            live = {e["id"]: dollars(e.get("maxCharge")) for e in data["endpoints"]}
+            live = {name: dollars(e.get("maxCharge")) for e in data["endpoints"]
+                    for name in [e["id"], *(e.get("previousIds") or [])]}
             self.caps = {k: live.get(k) or v for k, v in PRICES.items()}
         except (ApiError, KeyError, TypeError, AttributeError):
             self.caps = dict(PRICES)
@@ -550,7 +551,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         allow_abbrev=False,
         description="Monitor Xiaohongshu (RedNote) keywords and accounts: append the notes and their likes, saves, "
                     "comments and shares to a CSV, then report new notes and the biggest movers "
-                    "(okdata API, $0.02 per page of about 20 notes).")
+                    "(okdata API, $0.035–$0.045 per page of about 20 notes).")
     p.add_argument("--keyword", action="append", type=keyword, metavar="TEXT",
                    help="search keywords, as typed into the Xiaohongshu search box (repeat for more)")
     p.add_argument("--account", action="append", type=account, metavar="ID",

@@ -30,8 +30,8 @@ ARGS = ["--keyword", "  露营　装备 ", "--account", f"https://www.xiaohongsh
 class MonitorTest(unittest.TestCase):
     def setUp(self) -> None:
         self.run_index = 0
-        self.api = MockOkdata({"/v1/xiaohongshu/notes/search": self.keyword_page,
-                               "/v1/xiaohongshu/users/notes/list": self.account_page})
+        self.api = MockOkdata({"/v1/xiaohongshu/search/notes": self.keyword_page,
+                               "/v1/xiaohongshu/list/user_notes": self.account_page})
         tool.API = self.api.url
         self.tmp = tempfile.TemporaryDirectory()
         self.out = Path(self.tmp.name) / "data"
@@ -43,13 +43,13 @@ class MonitorTest(unittest.TestCase):
     def keyword_page(self, query: dict) -> tuple:
         pages = API["runs"][self.run_index]["keyword"]
         if query.get("cursor") == "p2":
-            return 200, ok("xiaohongshu.notes.search", items=pages[1], amount="0.02")
-        return 200, ok("xiaohongshu.notes.search", items=pages[0], next_cursor="p2", amount="0.02")
+            return 200, ok("xiaohongshu.search.notes", items=pages[1], amount="0.045")
+        return 200, ok("xiaohongshu.search.notes", items=pages[0], next_cursor="p2", amount="0.045")
 
     def account_page(self, query: dict) -> tuple:
         if query["id"] != BRAND:
             return 404, error("not_found")
-        return 200, ok("xiaohongshu.users.notes.list", items=API["runs"][self.run_index]["account"][0], amount="0.02")
+        return 200, ok("xiaohongshu.list.user_notes", items=API["runs"][self.run_index]["account"][0], amount="0.035")
 
     def run_tool(self, *argv: str, key: str = TEST_KEY, run: int = 0) -> tuple:
         self.run_index = run
@@ -66,12 +66,12 @@ class MonitorTest(unittest.TestCase):
         code, out, log = self.run_tool(*ARGS, run=0)
         self.assertEqual(code, 0, log)
         self.assertIn("(first run)", out)
-        self.assertIn("spent $0.06", log)
+        self.assertIn("spent $0.125", log)
         code, out, log = self.run_tool(*ARGS, run=1)
         self.assertEqual(code, 0, log)
         self.assertEqual(self.snapshots(), (FIXTURES / "expected-snapshots.csv").read_text(encoding="utf-8"))
         self.assertEqual(out, (FIXTURES / "expected-report.txt").read_text(encoding="utf-8"))
-        searches = [r["query"] for r in self.api.paid() if "notes/search" in r["path"]]
+        searches = [r["query"] for r in self.api.paid() if "search/notes" in r["path"]]
         self.assertEqual([q.get("cursor") for q in searches], [None, "p2", None, "p2"])
         self.assertEqual({(q["query"], q["sort"], q["view"]) for q in searches}, {("露营 装备", "latest", "compact")})
 
@@ -100,14 +100,21 @@ class MonitorTest(unittest.TestCase):
         code, out, log = self.run_tool(*ARGS, "--dry-run", key="")
         self.assertEqual(code, 0, log)
         self.assertEqual(self.api.paid(), [])
-        self.assertIn("at most $0.08", log)  # 2 sources x 2 pages
+        self.assertIn("at most $0.16", log)  # 2 pages x $0.045 + 2 pages x $0.035
         self.assertFalse((self.out / "snapshots.csv").exists())
 
     def test_live_catalog_prices_win(self) -> None:
-        self.api.prices = {"xiaohongshu.notes.search": "0.03", "xiaohongshu.users.notes.list": "0.02"}
+        self.api.prices = {"xiaohongshu.search.notes": "0.03", "xiaohongshu.list.user_notes": "0.02"}
         code, _, log = self.run_tool(*ARGS, "--dry-run", key="")
         self.assertEqual(code, 0)
         self.assertIn("at most $0.1", log)  # 2 x $0.03 + 2 x $0.02
+
+    def test_a_price_listed_under_an_earlier_id_is_found(self) -> None:
+        self.api.prices = {"xiaohongshu.renamed.notes": "0.05"}
+        self.api.previous = {"xiaohongshu.renamed.notes": [tool.KEYWORD_NOTES]}
+        caps = tool.Okdata(None).prices()
+        self.assertEqual(caps[tool.KEYWORD_NOTES], Decimal("0.05"))
+        self.assertEqual(caps[tool.ACCOUNT_NOTES], tool.PRICES[tool.ACCOUNT_NOTES])  # not in the catalog
 
     def test_over_budget_calls_nothing(self) -> None:
         code, _, log = self.run_tool(*ARGS, "--pages", "20", run=0)
@@ -144,14 +151,14 @@ class MonitorTest(unittest.TestCase):
 
     def test_retry_reuses_the_idempotency_key(self) -> None:
         answers = [(503, error("upstream_unavailable", retry="yes")),
-                   (200, ok("xiaohongshu.notes.search", items=[], amount="0.02"))]
-        self.api.routes["/v1/xiaohongshu/notes/search"] = lambda q: answers.pop(0)
+                   (200, ok("xiaohongshu.search.notes", items=[], amount="0.045"))]
+        self.api.routes["/v1/xiaohongshu/search/notes"] = lambda q: answers.pop(0)
         ok_client = tool.Okdata(TEST_KEY, sleep=lambda s: None)
-        ok_client.call("xiaohongshu.notes.search", query="露营")
+        ok_client.call("xiaohongshu.search.notes", query="露营")
         keys = [r["headers"]["idempotency-key"] for r in self.api.paid()]
         self.assertEqual(len(keys), 2)
         self.assertEqual(keys[0], keys[1])
-        self.assertEqual(ok_client.spent, Decimal("0.02"))
+        self.assertEqual(ok_client.spent, Decimal("0.045"))
 
 
 class ArgumentTest(unittest.TestCase):

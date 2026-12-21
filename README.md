@@ -12,8 +12,8 @@ recommendations) into a daily record you can read in English or Chinese, chart, 
 
 One Python file, standard library only. Run it by hand, from cron, or let the included GitHub Action take a
 snapshot every day and commit the CSV. No Xiaohongshu account, no app, no cookies, no browser automation: the data
-comes from the [okdata](https://okdata.online/?src=gh-xiaohongshu-keyword-monitor) API at $0.02 per page of about
-20 notes.
+comes from the [okdata](https://okdata.online/?src=gh-xiaohongshu-keyword-monitor) API at $0.035–$0.045 per page
+of about 20 notes.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/okdataapi/xiaohongshu-keyword-monitor/blob/main/xiaohongshu_monitor.ipynb)
 Try it in the browser first: the notebook asks for your key, takes a snapshot, then shows a table and a chart.
@@ -144,10 +144,10 @@ numbers: when the API answers from a copy it fetched earlier, the log line for t
 
 | What | Endpoint | Price |
 |---|---|---|
-| One page of about 20 notes for a keyword | [`xiaohongshu.notes.search`](https://okdata.online/apis/xiaohongshu/notes/search/?src=gh-xiaohongshu-keyword-monitor) | $0.045 |
-| One page of about 20 notes from an account, newest first | [`xiaohongshu.users.notes.list`](https://okdata.online/apis/xiaohongshu/users/notes/list/?src=gh-xiaohongshu-keyword-monitor) | $0.035 |
+| One page of about 20 notes for a keyword | [`xiaohongshu.search.notes`](https://okdata.online/apis/xiaohongshu/notes/search/?src=gh-xiaohongshu-keyword-monitor) | $0.045 |
+| One page of about 20 notes from an account, newest first | [`xiaohongshu.list.user_notes`](https://okdata.online/apis/xiaohongshu/users/notes/list/?src=gh-xiaohongshu-keyword-monitor) | $0.035 |
 
-One keyword and one account, one page each, once a day: 2 calls, $0.04 a day, about $1.20 a month. Before calling
+One keyword and one account, one page each, once a day: 2 calls, $0.08 a day, about $2.40 a month. Before calling
 anything, the script reads the current prices from the public catalog (`GET https://api.okdata.online/v1/catalog`,
 no key needed), prints the most the run can cost and refuses runs over `--budget`.
 
@@ -231,7 +231,7 @@ then authorize it with your key.
 
 适合品牌方盯竞品和自家号、运营看一个品类最近在火什么、代理商给客户做投放复盘，也适合做出海的团队看国内用户怎么评价同类产品。
 
-一个 Python 文件，只用标准库，Python 3.9 以上就能跑；也可以先在浏览器里试：[Colab 笔记本](https://colab.research.google.com/github/okdataapi/xiaohongshu-keyword-monitor/blob/main/xiaohongshu_monitor.ipynb)。**不用登录小红书，不用 Cookie，不开浏览器**，你自己的小红书账号完全不参与。数据来自 [okdata](https://okdata.online/zh/?src=gh-xiaohongshu-keyword-monitor)，每页约 20 篇笔记 $0.02。
+一个 Python 文件，只用标准库，Python 3.9 以上就能跑；也可以先在浏览器里试：[Colab 笔记本](https://colab.research.google.com/github/okdataapi/xiaohongshu-keyword-monitor/blob/main/xiaohongshu_monitor.ipynb)。**不用登录小红书，不用 Cookie，不开浏览器**，你自己的小红书账号完全不参与。数据来自 [okdata](https://okdata.online/zh/?src=gh-xiaohongshu-keyword-monitor)，每页约 20 篇笔记 $0.035–$0.045。
 
 ### 快速开始
 
@@ -296,7 +296,7 @@ CSV 每行一篇笔记：运行时间、来源（`keyword:关键词` 或 `accoun
 
 ### 花多少钱
 
-一个关键词加一个账号，每天各取一页：每天 2 次调用 $0.04，一个月约 $1.2。脚本调用前会先读公开价格表（不用 Key），打印这次最多花多少钱，超过 `--budget` 就不跑。同一个 Key 还能取小红书的笔记详情、评论、博主资料、话题页和热点，以及其他 75 个平台的数据，见 [小红书接口列表](https://okdata.online/zh/apis/xiaohongshu/?src=gh-xiaohongshu-keyword-monitor)。
+一个关键词加一个账号，每天各取一页：每天 2 次调用 $0.08，一个月约 $2.4。脚本调用前会先读公开价格表（不用 Key），打印这次最多花多少钱，超过 `--budget` 就不跑。同一个 Key 还能取小红书的笔记详情、评论、博主资料、话题页和热点，以及其他 75 个平台的数据，见 [小红书接口列表](https://okdata.online/zh/apis/xiaohongshu/?src=gh-xiaohongshu-keyword-monitor)。
 
 ### 每天自动跑
 
