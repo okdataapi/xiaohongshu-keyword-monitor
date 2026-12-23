@@ -296,7 +296,7 @@ CSV 每行一篇笔记：运行时间、来源（`keyword:关键词` 或 `accoun
 
 ### 花多少钱
 
-一个关键词加一个账号，每天各取一页：每天 2 次调用 $0.08，一个月约 $2.4。脚本调用前会先读公开价格表（不用 Key），打印这次最多花多少钱，超过 `--budget` 就不跑。同一个 Key 还能取小红书的笔记详情、评论、博主资料、话题页和热点，以及其他 75 个平台的数据，见 [小红书接口列表](https://okdata.online/zh/apis/xiaohongshu/?src=gh-xiaohongshu-keyword-monitor)。
+一个关键词加一个账号，每天各取一页：每天 2 次调用 $0.08，一个月约 $2.4。脚本调用前会先读公开价格表（不用 Key），打印这次最多花多少钱，超过 `--budget` 就不跑。同一个 Key 还能取小红书的笔记详情、评论、博主资料、话题页和热点，以及其他 129 个平台的数据，见 [小红书接口列表](https://okdata.online/zh/apis/xiaohongshu/?src=gh-xiaohongshu-keyword-monitor)。
 
 ### 每天自动跑
 
